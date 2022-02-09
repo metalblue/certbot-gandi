@@ -10,6 +10,7 @@
   ansible.builtin.user:
     name: certificator
     comment: Certbot operator
+    shell: /bin/bash
 
 - name: Create /srv directory
   become: true
@@ -26,9 +27,69 @@
     owner: certificator
     group: certificator
     mode: "0700"
+- name: Have certbot config directory in place.
+  become: true
+  file:
+    path: /srv/certbot/config
+    state: directory
+    owner: certificator
+    group: certificator
+    mode: "0700"
+- name: Have certbot workdir directory in place.
+  become: true
+  file:
+    path: /srv/certbot/workdir
+    state: directory
+    owner: certificator
+    group: certificator
+    mode: "0700"
+- name: Have certbot logs directory in place.
+  become: true
+  file:
+    path: /var/log/certificator
+    state: directory
+    owner: certificator
+    group: certificator
+    mode: "0755"
 - name: Create the venv for certificator.
   become: true
   pip:
     name: certbot-plugin-gandi
     virtualenv: /srv/certbot/venv
     virtualenv_command: /usr/bin/python3 -m venv
+- name: Put gandi.ini in place.
+  become: true
+  template:
+    src: gandi.ini
+    dest: /srv/certbot/config/gandi.ini
+    owner: certificator
+    group: certificator
+    mode: "0600"
+- name: Put issue.sh in place
+  become: true
+  template:
+    src: issue.sh
+    dest: /srv/certbot/workdir/issue.sh
+    owner: certificator
+    group: certificator
+    mode: "0700"
+- name: Put renew.sh in place
+  become: true
+  template:
+    src: renew.sh
+    dest: /srv/certbot/workdir/renew.sh
+    owner: certificator
+    group: certificator
+    mode: "0700"
+- name: Check if Let's Encrypt cert needs to be issued.
+  become: true
+  stat:
+    path: "/srv/certbot/config/live/{{ domain }}/privkey.pem"
+  register: letsencrypt_cert_stat
+- name: Issue Let's Encrypt certificate if not yet issued.
+  become: true
+  ansible.builtin.shell: sudo -u certificator /srv/certbot/workdir/issue.sh
+  args:
+    creates: "/srv/certbot/config/live/{{ domain }}/privkey.pem"
+
+# certbot certonly --authenticator dns-gandi --dns-gandi-credentials /srv/certbot/config/gandi.ini -d *.prezu.ca --config-dir /srv/certbot/config --work-dir /srv/certbot/workdir --logs-dir /var/log/certificator --non-interactive --agree-tos --email patryk@cisek.email
