@@ -30,16 +30,16 @@ my own custom CA) certificate.
 
 ## How?
 
-1. The role is adding a new system user: `certificator`. This user will be used later by certbot to
-   issue/renew the certificate.
-2. It creates `/srv/certbot` directory. All activities except certbot logging will happen within
+1. It creates `/srv/certbot` directory. All activities except certbot logging will happen within
    subdirectories of `/srv/certbot`.
-3. It creates Python virtualenv in `/srv/certbot/venv` and installs certbot with
+2. It creates Python virtualenv in `/srv/certbot/venv` and installs certbot with
    [gandi plugin](https://github.com/obynio/certbot-plugin-gandi) in it.
-4. It generates Bash scripts for issuing (`issue.sh`) and renewing (`renew.sh`) the certificate. They
+3. It generates Bash scripts for issuing (`issue.sh`) and renewing (`renew.sh`) the certificate. They
    are placed in `/srv/certbot/example.com/workdir/` directory (assuming your domain is
    `example.com`).
-5. Then it calls `issue.sh` to issue the certificate the very 1st time.
+4. Then it calls `issue.sh` to issue the certificate the very 1st time.
+5. It'll add a post-renew hook to certbot's config for reloading web server's configuration so that
+   after renewing the certificate the web server reloads it.
 6. Adds a cron job to run `renew.sh` once a day to check if the certificate needs renewing.
 
 ## Quick start
