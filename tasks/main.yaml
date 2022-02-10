@@ -5,13 +5,6 @@
     name:
       - python3
       - python3-venv
-- name: Create certificator user.
-  become: true
-  ansible.builtin.user:
-    name: certificator
-    comment: Certbot operator
-    shell: /bin/bash
-
 - name: Create /srv directory
   become: true
   file:
@@ -24,42 +17,34 @@
   file:
     path: /srv/certbot
     state: directory
-    owner: certificator
-    group: certificator
+    owner: root
+    group: root
+    mode: "0700"
+- name: Have certbot/{{ domain }} directory in place.
+  become: true
+  file:
+    path: /srv/certbot/{{ domain }}
+    state: directory
+    owner: root
+    group: root
     mode: "0700"
 - name: Have certbot config directory in place.
   become: true
   file:
-    path: /srv/certbot/config
+    path: /srv/certbot/{{ domain }}/config
     state: directory
-    owner: certificator
-    group: certificator
+    owner: root
+    group: root
     mode: "0700"
 - name: Have certbot workdir directory in place.
   become: true
   file:
-    path: /srv/certbot/workdir
+    path: /srv/certbot/{{ domain }}/workdir
     state: directory
-    owner: certificator
-    group: certificator
+    owner: root
+    group: root
     mode: "0700"
-- name: Have certbot workdir directory for the domain in place.
-  become: true
-  file:
-    path: /srv/certbot/workdir/{{ domain }}
-    state: directory
-    owner: certificator
-    group: certificator
-    mode: "0700"
-- name: Have certbot logs directory in place.
-  become: true
-  file:
-    path: /var/log/certificator
-    state: directory
-    owner: certificator
-    group: certificator
-    mode: "0755"
-- name: Create the venv for certificator.
+- name: Create the venv for certbot.
   become: true
   pip:
     name: certbot-plugin-gandi
@@ -69,28 +54,36 @@
   become: true
   template:
     src: gandi.ini
-    dest: /srv/certbot/config/gandi.ini
-    owner: certificator
-    group: certificator
+    dest: /srv/certbot/{{ domain }}/config/gandi.ini
+    owner: root
+    group: root
     mode: "0600"
 - name: Put issue.sh in place
   become: true
   template:
     src: issue.sh
-    dest: /srv/certbot/workdir/{{ domain }}/issue.sh
-    owner: certificator
-    group: certificator
+    dest: /srv/certbot/{{ domain }}/workdir/issue.sh
+    owner: root
+    group: root
     mode: "0700"
 - name: Put renew.sh in place
   become: true
   template:
     src: renew.sh
-    dest: /srv/certbot/workdir/{{ domain }}/renew.sh
-    owner: certificator
-    group: certificator
+    dest: /srv/certbot/{{ domain }}/workdir/renew.sh
+    owner: root
+    group: root
     mode: "0700"
 - name: Issue Let's Encrypt certificate if not yet issued.
   become: true
-  ansible.builtin.shell: sudo -u certificator /srv/certbot/workdir/{{ domain }}/issue.sh
+  ansible.builtin.shell: /srv/certbot/{{ domain }}/workdir/issue.sh
   args:
-    creates: "/srv/certbot/config/live/{{ domain }}/privkey.pem"
+    creates: "/srv/certbot//{{ domain }}/config/live/{{ domain }}/privkey.pem"
+- name: Add a post renew hook for reloading the web server's configuration.
+  become: true
+  template:
+    src: web-server-reload.sh
+    dest: "/srv/certbot/{{ domain }}/config/renewal-hooks/post"
+    owner: root
+    group: root
+    mode: "0755"

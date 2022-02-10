@@ -34,9 +34,11 @@ my own custom CA) certificate.
    issue/renew the certificate.
 2. It creates `/srv/certbot` directory. All activities except certbot logging will happen within
    subdirectories of `/srv/certbot`.
-3. It creates Python virtualenv in `/srv/certbot/venv` and installs certbot with gandi plugin in it.
+3. It creates Python virtualenv in `/srv/certbot/venv` and installs certbot with
+   [gandi plugin](https://github.com/obynio/certbot-plugin-gandi) in it.
 4. It generates Bash scripts for issuing (`issue.sh`) and renewing (`renew.sh`) the certificate. They
-   are placed in `/srv/certbot/workdir/example.com/` directory.
+   are placed in `/srv/certbot/example.com/workdir/` directory (assuming your domain is
+   `example.com`).
 5. Then it calls `issue.sh` to issue the certificate the very 1st time.
 6. Adds a cron job to run `renew.sh` once a day to check if the certificate needs renewing.
 
@@ -70,6 +72,8 @@ The role requires you to set up a couple of Ansible variables:
 * `domain`: This is the name of your domain. E.g. `example.com`.
 * `gandi_api_token`: The API token you generated on your gandi account page.
 * `contact_email`: Let's Encrypt requires you to provide a contact email address.
+* `web_server_reload_command`: A command that will be executed by certbot to reload your web server's
+  configuration after renewing the certificate.
 
 #### The simplest and least secure way
 
@@ -84,9 +88,10 @@ roles:
       domain: "example.com"
       contact_email: contact@example.com
       gandi_api_token: 12345SLFDKSLFKJSD # Your generated API token
+      web_server_reload_command: "systemctl reload nginx.service" # Assuming you're using Nginx
 ```
 
-But you better not check that into your VCS.
+**But you better not check that into your VCS!!!**
 
 #### Using ansible-vault to store the token
 
@@ -109,11 +114,11 @@ editor for you. You have to create the YAML with the sensitive variables. E.g.:
 gandi_api_token: 12345SLFDKSLFKJSD # Your generated API token
 ```
 
-Now when you save the file and quite the editor, take a look at the new file. It'll looks similar to
-this one:
+Now when you save the file and quite the editor, take a look at the new file. It'll look similar to
+this:
 
 ```bash
-$ cat vars/secret.yaml
+$ cat vars/secrets.yaml
 $ANSIBLE_VAULT;1.1;AES256
 38343062636539383830616436613162316536313465373236616566343034393937363665623466
 3730613361363038613438376630393930373865343433660a636437396637663239363466363665
@@ -125,7 +130,7 @@ $ANSIBLE_VAULT;1.1;AES256
 30646631303330393464
 ```
 
-So this is what you add to your VCS. So now in your runbook you'll need to point to the enrypted
+So this is what you add to your VCS. So now in your runbook you'll need to point to the encrypted
 vars file:
 
 ```yaml
@@ -138,6 +143,7 @@ roles:
     vars:
       domain: "example.com"
       contact_email: contact@example.com
+      web_server_reload_command: "systemctl reload nginx.service" # Assuming you're using Nginx
       # That's it. gandi_api_token will be picked up from vars/secret.yaml instead of from here.
 ```
 
