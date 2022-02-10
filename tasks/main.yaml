@@ -43,6 +43,14 @@
     owner: certificator
     group: certificator
     mode: "0700"
+- name: Have certbot workdir directory for the domain in place.
+  become: true
+  file:
+    path: /srv/certbot/workdir/{{ domain }}
+    state: directory
+    owner: certificator
+    group: certificator
+    mode: "0700"
 - name: Have certbot logs directory in place.
   become: true
   file:
@@ -69,7 +77,7 @@
   become: true
   template:
     src: issue.sh
-    dest: /srv/certbot/workdir/issue.sh
+    dest: /srv/certbot/workdir/{{ domain }}/issue.sh
     owner: certificator
     group: certificator
     mode: "0700"
@@ -77,19 +85,12 @@
   become: true
   template:
     src: renew.sh
-    dest: /srv/certbot/workdir/renew.sh
+    dest: /srv/certbot/workdir/{{ domain }}/renew.sh
     owner: certificator
     group: certificator
     mode: "0700"
-- name: Check if Let's Encrypt cert needs to be issued.
-  become: true
-  stat:
-    path: "/srv/certbot/config/live/{{ domain }}/privkey.pem"
-  register: letsencrypt_cert_stat
 - name: Issue Let's Encrypt certificate if not yet issued.
   become: true
-  ansible.builtin.shell: sudo -u certificator /srv/certbot/workdir/issue.sh
+  ansible.builtin.shell: sudo -u certificator /srv/certbot/workdir/{{ domain }}/issue.sh
   args:
     creates: "/srv/certbot/config/live/{{ domain }}/privkey.pem"
-
-# certbot certonly --authenticator dns-gandi --dns-gandi-credentials /srv/certbot/config/gandi.ini -d *.prezu.ca --config-dir /srv/certbot/config --work-dir /srv/certbot/workdir --logs-dir /var/log/certificator --non-interactive --agree-tos --email patryk@cisek.email
