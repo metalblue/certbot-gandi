@@ -17,7 +17,9 @@ certificates for services that I self-host in my home network, but that are comp
 outside my home. One way to achieve it is:
 
 1. I register a domain with gandi. E.g. `example.com`
-2. At home I have my own DNS resolver. That could be something like pfSense, OPNSense, or even PiHole.
+2. At home I have my own DNS resolver. That could be for example something like
+   [pfSense](https://www.pfsense.org/), [OPNSense](https://opnsense.org/), or even
+   [Pi-hole](https://pi-hole.net).
 3. On my private DNS resolver I add custom subdomains of `example.com`. For example
    `mycoolservice.example.com`.
 4. I use this Ansible role to generate Let's Encrypt certificate for `*.example.com`, I hook it up
