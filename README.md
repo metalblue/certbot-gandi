@@ -44,6 +44,9 @@ my own custom CA) certificate.
    after renewing the certificate the web server reloads it.
 6. Adds a cron job to run `renew.sh` once a day to check if the certificate needs renewing.
 
+The generated certificate and corresponding key lands in
+`/srv/certbot/example.com/config/live/example.com/` directory.
+
 ## Quick start
 
 ### Pull in the role to your system
