@@ -1,6 +1,6 @@
 #!/bin/sh
 
-source /srv/certbot/venv/bin/activate
+. /srv/certbot/venv/bin/activate
 
 certbot certonly --authenticator dns-gandi --dns-gandi-credentials /srv/certbot/{{ domain }}/config/gandi.ini \
   -d *.{{ domain }} \
