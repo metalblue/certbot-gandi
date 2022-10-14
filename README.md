@@ -57,10 +57,10 @@ your playbook is pulling in, then `requirements.yaml` should look like this:
 
 ```yaml
 ---
-roles:
-  - src: https://codeberg.org/Prezu/certbot-gandi.git
+- src: git+https://codeberg.org/Prezu/certbot-gandi
+  version: master
+  name: certbot-gandi
 ```
-
 Having that done, use `ansible-galaxy` to pull the role in:
 
 ```bash
