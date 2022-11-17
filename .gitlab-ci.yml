@@ -9,5 +9,4 @@ lint-test-job:
     - echo "Linting playbooks..."
     - apt-get update
     - apt-get install -y ansible ansible-lint git
-    - ansible-galaxy install -r requirements.yaml
     - ansible-lint -p playbooks/install/pre-install-gitlab.yaml
