@@ -12,6 +12,7 @@
     state: directory
     owner: root
     group: root
+    mode: "0755"
 - name: Have certbot directory in place.
   become: true
   file:
