@@ -10,9 +10,7 @@ include:
 
 lint-test-job:
   stage: test
-  image: debian:bullseye
+  image: registry.gitlab.com/prezu-debian/ansible-lint:latest
   script:
-    - echo "Linting playbooks..."
-    - apt-get update
-    - apt-get install -y ansible ansible-lint git
+    - echo "Linting the role."
     - ansible-lint -p playbooks/install/pre-install-gitlab.yaml
