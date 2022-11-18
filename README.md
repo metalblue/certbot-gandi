@@ -1,3 +1,5 @@
+[![pipeline status](https://gitlab.com/prezu-debian/certbot-gandi/badges/master/pipeline.svg)](https://gitlab.com/prezu-debian/certbot-gandi/-/commits/master)
+
 # certbot-gandi Ansible Role
 
 This role allows one to automate issuance of an wildcard Let's Encrypt X.509
