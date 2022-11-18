@@ -13,4 +13,4 @@ lint-test-job:
   image: registry.gitlab.com/prezu-debian/ansible-lint:latest
   script:
     - echo "Linting the role."
-    - ansible-lint -p playbooks/install/pre-install-gitlab.yaml
+    - ansible-lint -p .
