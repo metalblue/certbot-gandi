@@ -75,6 +75,14 @@
     owner: root
     group: root
     mode: "0700"
+- name: Put a cron job to call renew.sh.
+  become: yes
+  template:
+    dest: /etc/cron.daily/renew_{{ domain }}.sh
+    src: cron-renew.sh
+    owner: root
+    group: root
+    mode: "0755"
 - name: Issue Let's Encrypt certificate if not yet issued.
   become: true
   ansible.builtin.shell: /srv/certbot/{{ domain }}/workdir/issue.sh
