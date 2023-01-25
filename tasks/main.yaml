@@ -78,7 +78,7 @@
 - name: Put a cron job to call renew.sh.
   become: yes
   template:
-    dest: /etc/cron.daily/renew_{{ domain }}.sh
+    dest: /etc/cron.daily/renew_{{ domain | replace(".", "-") }}
     src: cron-renew.sh
     owner: root
     group: root
